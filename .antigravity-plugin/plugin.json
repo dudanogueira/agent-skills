@@ -1,0 +1,23 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "weaviate",
+  "displayName": "Weaviate",
+  "version": "0.1.0",
+  "description": "Search and manage Weaviate collections over MCP, ask the Query Agent, and build RAG and agent apps with Weaviate best practices and cookbooks.",
+  "logo": "assets/logo-square.svg",
+  "suggestedPrompts": [
+    "List my Weaviate collections and run a hybrid search on the most relevant one",
+    "Design a Weaviate schema and search strategy for my product catalog",
+    "Build a RAG chatbot on my Weaviate data using the Query Agent"
+  ],
+  "skills": ["antigravity/skills"],
+  "author": {
+    "name": "Weaviate",
+    "email": "grow@weaviate.io",
+    "url": "https://weaviate.io"
+  },
+  "homepage": "https://docs.weaviate.io/weaviate",
+  "repository": "https://github.com/weaviate/agent-skills",
+  "license": "BSD-3-Clause",
+  "keywords": ["weaviate", "vector-database", "rag", "hybrid-search", "agents", "retrieval", "mcp"]
+}

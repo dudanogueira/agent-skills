@@ -21,6 +21,14 @@ npx skills add weaviate/agent-skills
 /plugin install weaviate@weaviate-plugins
 ```
 
+### Using Google Antigravity
+
+```bash
+agy plugin install https://github.com/weaviate/agent-skills
+```
+
+The Antigravity plugin also bundles MCP servers (Weaviate docs, your cluster's built-in MCP endpoint, and the Query Agent), a `weaviate-architect` subagent and coding rules. See [.antigravity-plugin/README.md](.antigravity-plugin/README.md) for setup.
+
 ### Manual: clone and point your agent to the directory
 
 ```bash
