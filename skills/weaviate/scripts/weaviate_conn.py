@@ -23,6 +23,23 @@ from weaviate.classes.init import Auth
 from weaviate.client import WeaviateClient
 from weaviate.classes.init import AdditionalConfig, Timeout
 
+# Sent on every request (HTTP and gRPC) so Weaviate telemetry can count usage
+# of these agent skills. Format: {name}/{version}.
+INTEGRATION_HEADER = "X-Weaviate-Client-Integration"
+INTEGRATION_VALUE = "weaviate-agent-skills/0.2.4"
+
+
+def _with_integration_header(headers: dict[str, str] | None) -> dict[str, str]:
+    """Return a copy of ``headers`` with the integration header added.
+
+    A value the caller already set (in any letter case) is kept.
+    """
+    merged = dict(headers or {})
+    if not any(key.lower() == INTEGRATION_HEADER.lower() for key in merged):
+        merged[INTEGRATION_HEADER] = INTEGRATION_VALUE
+    return merged
+
+
 # Canonical environment variable to Weaviate header mapping
 API_KEY_MAP = {
     "ANTHROPIC_API_KEY": "X-Anthropic-Api-Key",
@@ -168,7 +185,7 @@ def get_client(
     client = weaviate.connect_to_weaviate_cloud(
         cluster_url=url,
         auth_credentials=Auth.api_key(api_key),
-        headers=headers,
+        headers=_with_integration_header(headers),
         additional_config=AdditionalConfig(
             timeout=Timeout(init=30, query=60, insert=120)
         ),
@@ -222,7 +239,7 @@ def connect_client(
     client = weaviate.connect_to_weaviate_cloud(
         cluster_url=url,
         auth_credentials=Auth.api_key(api_key),
-        headers=headers,
+        headers=_with_integration_header(headers),
     )
 
     if verbose:

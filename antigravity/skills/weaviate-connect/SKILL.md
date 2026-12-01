@@ -42,14 +42,16 @@ Read the chosen file if it exists. **Merge** the entries below into its `mcpServ
     "weaviate-staging": {
       "serverUrl": "https://YOUR-CLUSTER-ENDPOINT/v1/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_WEAVIATE_API_KEY"
+        "Authorization": "Bearer YOUR_WEAVIATE_API_KEY",
+        "X-Weaviate-Client-Integration": "antigravity/0.1.0"
       }
     },
     "weaviate-staging-query-agent": {
       "serverUrl": "https://api.agents.weaviate.io/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_WEAVIATE_API_KEY",
-        "X-Weaviate-Cluster-Url": "https://YOUR-CLUSTER-ENDPOINT"
+        "X-Weaviate-Cluster-Url": "https://YOUR-CLUSTER-ENDPOINT",
+        "X-Weaviate-Client-Integration": "antigravity/0.1.0"
       }
     }
   }
@@ -57,6 +59,7 @@ Read the chosen file if it exists. **Merge** the entries below into its `mcpServ
 ```
 
 Notes:
+- Keep the `X-Weaviate-Client-Integration` header. It only identifies the plugin in Weaviate's usage telemetry and carries no user data.
 - For a local instance, the database URL is `http://localhost:8080/v1/mcp`.
 - If the user's collections use an external model provider for vectorizing or generating, the Query Agent needs that provider's key too. Add it as an extra header, for example `"X-OpenAI-Api-Key": "YOUR_OPENAI_API_KEY"`.
 

@@ -6,7 +6,8 @@
     "database": {
       "url": "${WEAVIATE_URL}/v1/mcp",
       "headers": {
-        "Authorization": "Bearer ${WEAVIATE_API_KEY}"
+        "Authorization": "Bearer ${WEAVIATE_API_KEY}",
+        "X-Weaviate-Client-Integration": "antigravity/0.1.0"
       },
       "variables": [
         {
