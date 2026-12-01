@@ -15,8 +15,16 @@ If the user does not have an instance yet, direct them to the cloud console to r
 
 **Required:**
 
-- `WEAVIATE_URL` - Your Weaviate Cloud cluster URL
-- `WEAVIATE_API_KEY` - Your Weaviate API key
+- `WEAVIATE_URL` - Your Weaviate URL: a Weaviate Cloud cluster, or any local or self-hosted instance (for example `http://localhost:8080`)
+- `WEAVIATE_API_KEY` - Your Weaviate API key. Required for Weaviate Cloud; optional for local or self-hosted instances without authentication
+
+**Optional, for local or self-hosted instances:**
+
+- `WEAVIATE_GRPC_HOST` - gRPC host (default: the host in `WEAVIATE_URL`)
+- `WEAVIATE_GRPC_PORT` - gRPC port (default: 50051 for `http://` URLs, 443 for `https://`)
+- `WEAVIATE_GRPC_SECURE` - `true`/`false` (default: `true` for `https://` URLs)
+
+The Query Agent scripts (`ask.py`, `query_search.py`) and the `text2vec_weaviate` vectorizer work with Weaviate Cloud only.
 
 **External Provider Keys (auto-detected):**
 Set only the keys your collections use, refer to [Environment Requirements](references/environment_requirements.md) for more information.

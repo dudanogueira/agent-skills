@@ -37,20 +37,20 @@ If the user has the `wcloud` CLI installed (`wcloud --version`), you can run `wc
 
 ## 2b. Run Weaviate locally (optional)
 
-Create a `docker-compose.yml` from the [Docker quickstart](https://docs.weaviate.io/weaviate/quickstart/local). The config below enables API-key auth and the MCP server, so it works with the skill scripts and with the optional `weaviate-connect` MCP servers. (An anonymous-only Weaviate rejects MCP requests that carry an API key.) Add these to the `weaviate` service environment:
+This skill ships a ready-made Docker Compose file at `assets/docker-compose.yml`, relative to this `SKILL.md`. It includes:
+- Weaviate with the MCP server enabled.
+- API-key auth. The plugin's MCP connection always sends a key, and a Weaviate with no auth rejects requests that carry one.
+- `text2vec-model2vec`, a small local embedding model that needs no external API key.
 
-```yaml
-MCP_SERVER_ENABLED: "true"
-MCP_SERVER_WRITE_ACCESS_ENABLED: "true"   # optional: allow upserts via MCP
-AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "false"
-AUTHENTICATION_APIKEY_ENABLED: "true"
-AUTHENTICATION_APIKEY_ALLOWED_KEYS: "local-dev-key"   # pick your own value
-AUTHENTICATION_APIKEY_USERS: "local-dev"
-AUTHORIZATION_ADMINLIST_ENABLED: "true"
-AUTHORIZATION_ADMINLIST_USERS: "local-dev"
-```
+1. Copy the file into the user's project, or into a folder of their choice.
+2. Ask the user to create a `.env` file next to it with `WEAVIATE_API_KEY=<a key they choose>`, and to make sure `.env` is git-ignored. They pick the key themselves and never share it in chat.
+3. Run `docker compose up -d`, then wait until `curl -sf http://localhost:8080/v1/.well-known/ready` succeeds.
+4. Use `http://localhost:8080` as the URL, and the same key as the API key, in step 3 and step 4.
 
-Run `docker compose up -d`. Then use `http://localhost:8080` as the URL and the key you chose as the API key. The user sets these values themselves, so they never need to share them in chat. Note that the Query Agent MCP works with Weaviate Cloud only.
+Local differences:
+- **Vectorizer:** create collections with `--vectorizer text2vec_model2vec`. The default `text2vec_weaviate` is Weaviate Cloud only.
+- **Query Agent:** Weaviate Cloud only. Use hybrid or semantic search instead.
+- **No MCP:** the skill scripts work against any Weaviate through the Python client, including an anonymous instance with no API key. In that case, set only `WEAVIATE_URL`. Use `WEAVIATE_GRPC_PORT` if gRPC isn't on 50051.
 
 ## 3. Connect the cluster in the plugin settings
 

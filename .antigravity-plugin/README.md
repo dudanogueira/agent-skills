@@ -18,7 +18,7 @@ Build AI applications on [Weaviate](https://weaviate.io), the open-source vector
 
 ## Setup
 
-1. **Get a Weaviate instance.** Create a free sandbox in the [Weaviate Cloud console](https://console.weaviate.cloud/signin?utm_source=antigravity&utm_campaign=agent_skills). Copy the **REST Endpoint** and create an **API key**. To run locally instead, start Weaviate with Docker ([quickstart](https://docs.weaviate.io/weaviate/quickstart/local)). To use the optional MCP servers locally, also set `MCP_SERVER_ENABLED=true` and enable API-key authentication. `/weaviate-quickstart` has a ready-made config.
+1. **Get a Weaviate instance.** Create a free sandbox in the [Weaviate Cloud console](https://console.weaviate.cloud/signin?utm_source=antigravity&utm_campaign=agent_skills). Copy the **REST Endpoint** and create an **API key**. To run locally instead, see [Local Weaviate](#local-weaviate) below.
 2. **Install the plugin:**
    ```bash
    agy plugin install weaviate@antigravity-plugins-partners
@@ -43,6 +43,15 @@ Not sure where to start? Run `/weaviate-quickstart`.
 - "List my Weaviate collections and run a hybrid search on the most relevant one"
 - "Design a Weaviate schema and search strategy for my product catalog"
 - "Build a RAG chatbot on my Weaviate data using the Query Agent"
+
+## Local Weaviate
+
+The plugin also works with a local or self-hosted Weaviate.
+
+- **Ready-made stack:** [`antigravity/skills/weaviate-quickstart/assets/docker-compose.yml`](../antigravity/skills/weaviate-quickstart/assets/docker-compose.yml) runs Weaviate 1.41 with the MCP server, API-key auth and a local embedding model (`text2vec-model2vec`). Put `WEAVIATE_API_KEY=<your key>` in a git-ignored `.env` next to it and run `docker compose up -d`. Then use `http://localhost:8080` and that key in the setup dialog and the environment. `/weaviate-quickstart` walks you through it.
+- **Why an API key?** The plugin's MCP connection always sends one, because Antigravity requires every setup field. A Weaviate with no authentication rejects requests that carry an API key.
+- **Without MCP:** the skill scripts connect through the Python client (`connect_to_custom`). They work with any instance, including one with no API key: set only `WEAVIATE_URL`. If gRPC isn't on port 50051, also set `WEAVIATE_GRPC_PORT`.
+- **Weaviate Cloud only:** the Query Agent and the `text2vec_weaviate` vectorizer. Locally, create collections with `--vectorizer text2vec_model2vec`.
 
 ## Requirements and notes
 

@@ -15,6 +15,7 @@ Usage in scripts:
 
 import os
 import sys
+from urllib.parse import urlparse
 from contextlib import contextmanager
 from typing import Generator
 
@@ -38,6 +39,80 @@ def _with_integration_header(headers: dict[str, str] | None) -> dict[str, str]:
     if not any(key.lower() == INTEGRATION_HEADER.lower() for key in merged):
         merged[INTEGRATION_HEADER] = INTEGRATION_VALUE
     return merged
+
+
+WEAVIATE_CLOUD_SUFFIXES = (".weaviate.cloud", ".weaviate.network")
+
+
+def is_weaviate_cloud(url: str) -> bool:
+    """Return True if ``url`` points at a Weaviate Cloud cluster."""
+    host = urlparse(url if "://" in url else f"https://{url}").hostname or ""
+    return host.lower().endswith(WEAVIATE_CLOUD_SUFFIXES)
+
+
+def _env_flag(name: str, default: bool) -> bool:
+    value = os.environ.get(name, "").strip().lower()
+    if not value:
+        return default
+    return value in ("1", "true", "yes", "on")
+
+
+def _connect(
+    url: str,
+    api_key: str,
+    headers: dict[str, str] | None,
+    additional_config: AdditionalConfig | None = None,
+) -> WeaviateClient:
+    """Connect to Weaviate Cloud, or to any other Weaviate (local, self-hosted).
+
+    Weaviate Cloud URLs use ``connect_to_weaviate_cloud``. Anything else uses
+    ``connect_to_custom``, with host, port and TLS taken from ``url`` and gRPC
+    settings from ``WEAVIATE_GRPC_HOST``, ``WEAVIATE_GRPC_PORT`` and
+    ``WEAVIATE_GRPC_SECURE``. The API key is optional outside Weaviate Cloud.
+    """
+    headers = _with_integration_header(headers)
+
+    if is_weaviate_cloud(url):
+        return weaviate.connect_to_weaviate_cloud(
+            cluster_url=url,
+            auth_credentials=Auth.api_key(api_key),
+            headers=headers,
+            additional_config=additional_config,
+        )
+
+    parsed = urlparse(url if "://" in url else f"http://{url}")
+    secure = parsed.scheme == "https"
+    http_host = parsed.hostname or "localhost"
+    http_port = parsed.port or (443 if secure else 8080)
+    grpc_host = os.environ.get("WEAVIATE_GRPC_HOST", "").strip() or http_host
+    grpc_port_env = os.environ.get("WEAVIATE_GRPC_PORT", "").strip()
+    grpc_port = int(grpc_port_env) if grpc_port_env else (443 if secure else 50051)
+    grpc_secure = _env_flag("WEAVIATE_GRPC_SECURE", secure)
+
+    return weaviate.connect_to_custom(
+        http_host=http_host,
+        http_port=http_port,
+        http_secure=secure,
+        grpc_host=grpc_host,
+        grpc_port=grpc_port,
+        grpc_secure=grpc_secure,
+        headers=headers,
+        additional_config=additional_config,
+        auth_credentials=Auth.api_key(api_key) if api_key else None,
+    )
+
+
+def require_weaviate_cloud(feature: str = "The Query Agent") -> None:
+    """Exit with a clear message if WEAVIATE_URL is not a Weaviate Cloud cluster."""
+    url = os.environ.get("WEAVIATE_URL", "").strip()
+    if url and not is_weaviate_cloud(url):
+        print(
+            f"Error: {feature} is only available on Weaviate Cloud clusters, "
+            f"but WEAVIATE_URL points to {url}. Use hybrid_search.py or "
+            "semantic_search.py instead.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 # Canonical environment variable to Weaviate header mapping
@@ -103,9 +178,11 @@ def validate_env(require_weaviate: bool = True) -> tuple[str, str]:
         if not url:
             print("Error: WEAVIATE_URL environment variable not set", file=sys.stderr)
             sys.exit(1)
-        if not api_key:
+        if not api_key and is_weaviate_cloud(url):
             print(
-                "Error: WEAVIATE_API_KEY environment variable not set", file=sys.stderr
+                "Error: WEAVIATE_API_KEY environment variable not set "
+                "(required for Weaviate Cloud)",
+                file=sys.stderr,
             )
             sys.exit(1)
 
@@ -182,10 +259,10 @@ def get_client(
             print(f"Detected providers: {', '.join(detected)}", file=sys.stderr)
         print("Connecting to Weaviate...", file=sys.stderr)
 
-    client = weaviate.connect_to_weaviate_cloud(
-        cluster_url=url,
-        auth_credentials=Auth.api_key(api_key),
-        headers=_with_integration_header(headers),
+    client = _connect(
+        url,
+        api_key,
+        headers,
         additional_config=AdditionalConfig(
             timeout=Timeout(init=30, query=60, insert=120)
         ),
@@ -236,11 +313,7 @@ def connect_client(
             print(f"Detected providers: {', '.join(detected)}", file=sys.stderr)
         print("Connecting to Weaviate...", file=sys.stderr)
 
-    client = weaviate.connect_to_weaviate_cloud(
-        cluster_url=url,
-        auth_credentials=Auth.api_key(api_key),
-        headers=_with_integration_header(headers),
-    )
+    client = _connect(url, api_key, headers)
 
     if verbose:
         print("Connected.", file=sys.stderr)

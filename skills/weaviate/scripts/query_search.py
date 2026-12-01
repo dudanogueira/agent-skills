@@ -26,7 +26,7 @@ import weaviate
 from weaviate.agents.query import QueryAgent
 
 # Import shared connection utilities (local to this skill)
-from weaviate_conn import get_client
+from weaviate_conn import get_client, require_weaviate_cloud
 
 app = typer.Typer()
 
@@ -55,6 +55,7 @@ def main(
     collection_list = parse_collections(collections)
 
     try:
+        require_weaviate_cloud()
         with get_client() as client:
             agent = QueryAgent(client=client, collections=collection_list)
 

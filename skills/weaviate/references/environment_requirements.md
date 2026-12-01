@@ -4,8 +4,10 @@ Use this reference when building apps that connect to Weaviate and require exter
 
 ## Required Weaviate Auth
 
-- `WEAVIATE_URL`
-- `WEAVIATE_API_KEY`
+- `WEAVIATE_URL`: a Weaviate Cloud cluster, or a local or self-hosted instance such as `http://localhost:8080`
+- `WEAVIATE_API_KEY`: required for Weaviate Cloud. Optional for instances without authentication.
+
+For local or self-hosted instances, the scripts connect with `connect_to_custom`. Optionally set `WEAVIATE_GRPC_HOST`, `WEAVIATE_GRPC_PORT` (default 50051, or 443 for `https://`) and `WEAVIATE_GRPC_SECURE`.
 
 ## External Provider Env Vars and Headers
 

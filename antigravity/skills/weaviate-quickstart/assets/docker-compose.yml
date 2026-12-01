@@ -1,0 +1,50 @@
+# Local Weaviate for the Weaviate Antigravity plugin.
+#
+# - MCP server enabled (the plugin's weaviate_database server), with writes allowed
+# - API-key auth: the plugin always sends an API key, and a Weaviate with no auth
+#   scheme rejects requests that carry one
+# - text2vec-model2vec: a small CPU embedding model, no external API key needed
+#
+# Usage:
+#   1. Put WEAVIATE_API_KEY=<a key you choose> in a .env file next to this file
+#      (and keep .env out of git).
+#   2. docker compose up -d
+#   3. Use WEAVIATE_URL=http://localhost:8080 and the same key, both in the
+#      plugin setup dialog and in the environment for the skill scripts.
+#   4. Create collections with --vectorizer text2vec_model2vec.
+
+services:
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.41.0
+    command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+    restart: unless-stopped
+    environment:
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      CLUSTER_HOSTNAME: node1
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTOSCHEMA_ENABLED: "false"
+      # MCP server (/v1/mcp)
+      MCP_SERVER_ENABLED: "true"
+      MCP_SERVER_WRITE_ACCESS_ENABLED: "true"
+      # API-key authentication
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "false"
+      AUTHENTICATION_APIKEY_ENABLED: "true"
+      AUTHENTICATION_APIKEY_ALLOWED_KEYS: ${WEAVIATE_API_KEY:?Set WEAVIATE_API_KEY in .env}
+      AUTHENTICATION_APIKEY_USERS: local-admin
+      AUTHORIZATION_ADMINLIST_ENABLED: "true"
+      AUTHORIZATION_ADMINLIST_USERS: local-admin
+      # Local embeddings
+      ENABLE_MODULES: text2vec-model2vec
+      MODEL2VEC_INFERENCE_API: http://text2vec-model2vec:8080
+
+  text2vec-model2vec:
+    image: cr.weaviate.io/semitechnologies/model2vec-inference:minishlab-potion-base-32M
+    restart: unless-stopped
+
+volumes:
+  weaviate_data:
