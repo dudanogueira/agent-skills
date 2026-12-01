@@ -12,8 +12,10 @@ Walk the user through setup one step at a time. Assume they have never used Weav
 ## 1. Orientation
 
 Explain briefly what the plugin provides:
-- **MCP server:** `weaviate_docs` answers questions from the Weaviate documentation. It needs no setup.
-- **Optional cluster MCP servers:** the `weaviate-connect` skill adds `weaviate-database` (direct cluster access) and `weaviate-query-agent` (natural-language questions over their data). Nothing else depends on them.
+- **MCP servers:**
+  - `weaviate_docs` answers questions from the Weaviate documentation.
+  - `weaviate_database` connects to the user's cluster: collection configs, tenants, hybrid search, upserts.
+- **More clusters and the Query Agent (optional):** the `weaviate-connect` skill adds them over MCP.
 - **Skills:**
   - `weaviate` provides database scripts for importing, exploring and searching.
   - `weaviate-cookbooks` has blueprints for chatbots, RAG and agents.
@@ -50,7 +52,21 @@ AUTHORIZATION_ADMINLIST_USERS: "local-dev"
 
 Run `docker compose up -d`. Then use `http://localhost:8080` as the URL and the key you chose as the API key. The user sets these values themselves, so they never need to share them in chat. Note that the Query Agent MCP works with Weaviate Cloud only.
 
-## 3. Set environment variables
+## 3. Connect the cluster in the plugin settings
+
+Tell the user to open the plugin manager:
+- **Antigravity app:** go to **Customizations → Installed → Weaviate**.
+- **CLI:** run `/plugin`, open the **Installed** tab, select **weaviate** and press Space.
+
+Then they turn the plugin on and fill in the setup dialog:
+- `WEAVIATE_URL`: the REST endpoint, including `https://` and without a trailing slash.
+- `WEAVIATE_API_KEY`: the API key.
+
+Verify the connection by calling the `weaviate_database` tool that gets collection configs. An empty result is fine for a new cluster. If the call fails:
+- Check the URL scheme and the key.
+- For a self-hosted server, check that it runs v1.37+ with `MCP_SERVER_ENABLED=true`.
+
+## 4. Set environment variables for the skill scripts
 
 The `weaviate` skill's Python scripts read `WEAVIATE_URL` and `WEAVIATE_API_KEY` from the shell environment. Check without leaking the values:
 
@@ -61,9 +77,7 @@ The `weaviate` skill's Python scripts read `WEAVIATE_URL` and `WEAVIATE_API_KEY`
 
 If either variable is missing, tell the user to add both to a `.env` file in the project, and make sure `.env` is in `.gitignore`. Alternatively, they can export both in their shell profile and restart Antigravity. Also check that `python3 --version` is 3.11 or later and that `uv --version` works. If `uv` is missing, offer `brew install uv` or `pip install uv`.
 
-## 4. Optional: connect over MCP
-
-Ask whether the user also wants the agent to call their cluster directly through MCP tools. If yes, run the `weaviate-connect` skill. If no, or if they're unsure, skip this step: everything below works through the skill scripts.
+Optional: if the user has more clusters, or wants the Query Agent over MCP, run the `weaviate-connect` skill.
 
 ## 5. Load data
 
@@ -75,9 +89,9 @@ Ask whether they want sample data, their own file (CSV/JSON/JSONL/PDF), or an em
 ## 6. Test drive
 
 Using one of their collections:
-1. List the collections and show one collection's config (`weaviate` skill scripts, or `weaviate-database` if connected).
+1. List the collections and show one collection's config (`weaviate_database`).
 2. Run a hybrid search with a query that fits their data.
-3. Ask a natural-language question with the Query Agent (`weaviate` skill `references/ask.md`, or `weaviate-query-agent` if connected).
+3. Ask a natural-language question with the Query Agent (`weaviate` skill `references/ask.md`, or a Query Agent server added with `weaviate-connect`).
 4. Ask a documentation question through `weaviate_docs`.
 
 ## 7. What next

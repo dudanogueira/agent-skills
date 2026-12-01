@@ -2,6 +2,26 @@
   "mcpServers": {
     "docs": {
       "url": "https://weaviate-docs.mcp.kapa.ai"
+    },
+    "database": {
+      "url": "${WEAVIATE_URL}/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${WEAVIATE_API_KEY}"
+      },
+      "variables": [
+        {
+          "name": "WEAVIATE_URL",
+          "title": "Weaviate URL",
+          "description": "Your cluster's REST endpoint including https:// and without a trailing slash, e.g. https://abc123.c0.europe-west3.gcp.weaviate.cloud. For a local instance use http://localhost:8080 (needs MCP_SERVER_ENABLED=true and API-key auth enabled).",
+          "link": "https://console.weaviate.cloud/signin?utm_source=antigravity&utm_campaign=agent_skills"
+        },
+        {
+          "name": "WEAVIATE_API_KEY",
+          "title": "Weaviate API key",
+          "description": "An API key for the cluster. Its role (RBAC) controls what the agent can read and write.",
+          "link": "https://docs.weaviate.io/cloud/manage-clusters/connect#retrieve-your-api-key"
+        }
+      ]
     }
   }
 }

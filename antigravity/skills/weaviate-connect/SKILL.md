@@ -1,16 +1,21 @@
 ---
 name: weaviate-connect
-description: Optional setup that connects Antigravity to a Weaviate cluster through MCP, using the cluster's built-in MCP server and the Weaviate Query Agent MCP. Use when the user asks to connect, add, or enable the Weaviate MCP servers, or wants the agent to query their cluster directly through MCP tools. Do not use for the docs MCP, which ships with the plugin.
+description: Optional setup that adds MCP servers beyond the plugin's own, namely more Weaviate clusters (for example staging and prod) and the Weaviate Query Agent MCP. Use when the user wants to connect a second or further Weaviate database, or enable the Query Agent over MCP. Not for the first cluster, which the plugin's setup dialog connects as weaviate_database.
 ---
 
-# Connect a Weaviate cluster over MCP (optional)
+# Connect more Weaviate clusters over MCP (optional)
 
-The Weaviate plugin works without this step. Its skills, rules and subagent, and the `weaviate_docs` MCP server, need no credentials, and the `weaviate` skill scripts reach the cluster through environment variables. This skill adds two MCP servers for users who also want the agent to call their cluster directly:
+The plugin's setup dialog connects one cluster as `weaviate_database`. Antigravity's plugin dialog supports only one set of values per plugin, so this skill adds anything beyond that to the user's own MCP config:
+
+- **More clusters:** one entry per cluster, each under its own key (`weaviate-staging`, `weaviate-prod`, ...).
+- **The Query Agent:** one entry per Weaviate Cloud cluster.
+
+For each extra cluster, ask the user for a short alias. Use it in the server key.
 
 | Server key | Endpoint | What it gives the agent |
 |---|---|---|
-| `weaviate-database` | `<WEAVIATE_URL>/v1/mcp` | Collection configs, tenants, hybrid search, and object upserts when write access is enabled. Respects the API key's RBAC role. |
-| `weaviate-query-agent` | `https://api.agents.weaviate.io/mcp` | Natural-language ask and search across collections. Weaviate Cloud only. |
+| `weaviate-<alias>` | `<cluster URL>/v1/mcp` | Collection configs, tenants, hybrid search, and object upserts when write access is enabled. Respects the API key's RBAC role. |
+| `weaviate-<alias>-query-agent` | `https://api.agents.weaviate.io/mcp` | Natural-language ask and search across collections. Weaviate Cloud only. |
 
 Ask which of the two the user wants before changing anything.
 
@@ -34,13 +39,13 @@ Read the chosen file if it exists. **Merge** the entries below into its `mcpServ
 ```json
 {
   "mcpServers": {
-    "weaviate-database": {
+    "weaviate-staging": {
       "serverUrl": "https://YOUR-CLUSTER-ENDPOINT/v1/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_WEAVIATE_API_KEY"
       }
     },
-    "weaviate-query-agent": {
+    "weaviate-staging-query-agent": {
       "serverUrl": "https://api.agents.weaviate.io/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_WEAVIATE_API_KEY",
@@ -60,7 +65,7 @@ Then tell the user to open the file, replace each `YOUR_...` placeholder with th
 ## 4. Reload and verify
 
 1. Ask the user to reload MCP servers. They can do this from the MCP servers view in **Customizations**, or by restarting the Antigravity session.
-2. Call the `weaviate-database` tool that gets collection configs. An empty list is fine for a new cluster. If `weaviate-query-agent` is configured, ask it a simple question about one of the collections.
+2. For each new server, call the tool that gets collection configs. An empty list is fine for a new cluster. For each Query Agent entry, ask a simple question about one of the collections.
 3. If a call fails:
    - **401 or 403:** the API key is wrong, or its role lacks permission.
    - **404 on `/v1/mcp`:** the server runs a version older than v1.37, or `MCP_SERVER_ENABLED` is not set.

@@ -7,8 +7,9 @@ Build AI applications on [Weaviate](https://weaviate.io), the open-source vector
 | Type | Name | What it does |
 |---|---|---|
 | MCP server | `weaviate_docs` | Answers questions from the Weaviate documentation |
+| MCP server | `weaviate_database` | Connects to your cluster's built-in MCP endpoint (`/v1/mcp`): collection configs, tenants, hybrid search, object upserts (respects your API key's RBAC role) |
 | Skill | `/weaviate-quickstart` | Guided onboarding: create a free cluster, connect, load data, try everything |
-| Skill | `/weaviate-connect` | **Optional.** Adds MCP servers for your cluster's built-in MCP endpoint (`/v1/mcp`) and the [Query Agent](https://docs.weaviate.io/agents/query) |
+| Skill | `/weaviate-connect` | **Optional.** Adds more clusters (staging, prod, ...) and the [Query Agent](https://docs.weaviate.io/agents/query) as MCP servers |
 | Skill | `/weaviate` | Scripts to create collections, import CSV/JSON/JSONL/PDF, explore, filter and search |
 | Skill | `/weaviate-cookbooks` | Blueprints for Query Agent chatbots, data explorers, basic/advanced/multimodal/agentic RAG and agents |
 | Skill | `/weaviate-best-practices` | Schema, vector index and quantization, batch ingestion, hybrid search and reranking |
@@ -24,16 +25,16 @@ Build AI applications on [Weaviate](https://weaviate.io), the open-source vector
    # or from source
    agy plugin install https://github.com/weaviate/agent-skills
    ```
-3. **Set environment variables.** The `weaviate` skill's Python scripts read `WEAVIATE_URL` and `WEAVIATE_API_KEY` from your environment, so export them or put them in a git-ignored `.env`. The scripts need Python 3.11+ and [uv](https://docs.astral.sh/uv/). If a collection uses an external model provider, also set that provider's key, for example `OPENAI_API_KEY`.
+3. **Enable and configure the plugin.** It installs disabled until it's configured. Open **Customizations → Installed** in the app, or `/plugin` in the CLI, then turn on **Weaviate** and fill in:
 
-4. **Optional: connect over MCP.** The plugin installs enabled and needs no credentials. Its only MCP server is the Weaviate docs. If you also want the agent to call your cluster directly through MCP tools, run `/weaviate-connect`. It adds two servers to your own `~/.gemini/config/mcp_config.json`:
-
-   | Server | What it does |
+   | Variable | Value |
    |---|---|
-   | `weaviate-database` | Your cluster's built-in MCP endpoint: collection configs, tenants, hybrid search, object upserts (respects your API key's RBAC role) |
-   | `weaviate-query-agent` | Natural-language *ask* and *search* over your collections (Weaviate Cloud) |
+   | `WEAVIATE_URL` | Cluster REST endpoint, including `https://`, e.g. `https://abc123.c0.europe-west3.gcp.weaviate.cloud` (local: `http://localhost:8080`) |
+   | `WEAVIATE_API_KEY` | Cluster API key |
 
-   Skip this step if you don't want MCP access to your cluster. Everything else works without it.
+4. **Set environment variables for the skill scripts.** The `weaviate` skill's Python scripts read `WEAVIATE_URL` and `WEAVIATE_API_KEY` from your environment, so export them or put them in a git-ignored `.env`. The scripts need Python 3.11+ and [uv](https://docs.astral.sh/uv/). If a collection uses an external model provider, also set that provider's key, for example `OPENAI_API_KEY`.
+
+5. **Optional: more clusters or the Query Agent.** Run `/weaviate-connect` to add them as extra MCP servers, one per cluster.
 
 Not sure where to start? Run `/weaviate-quickstart`.
 
@@ -45,9 +46,10 @@ Not sure where to start? Run `/weaviate-quickstart`.
 
 ## Requirements and notes
 
-- The optional `weaviate-database` server needs Weaviate **v1.37+** with the MCP server enabled. It is always on in Weaviate Cloud. On self-hosted instances, set `MCP_SERVER_ENABLED=true`. Write access (upserts) is off by default; set `MCP_SERVER_WRITE_ACCESS_ENABLED=true` to allow it.
-- The optional `weaviate-query-agent` server works with Weaviate Cloud clusters only.
+- `weaviate_database` needs Weaviate **v1.37+** with the MCP server enabled. It is always on in Weaviate Cloud. On self-hosted instances, set `MCP_SERVER_ENABLED=true`. Write access (upserts) is off by default; set `MCP_SERVER_WRITE_ACCESS_ENABLED=true` to allow it.
+- Query Agent servers work with Weaviate Cloud clusters only.
 - What the agent can do on your cluster is limited by your API key's role. Use a read-only key if you want read-only access.
+- **Don't want MCP access to your cluster?** Antigravity requires every MCP setting before it enables a plugin, so the setup dialog can't be skipped. Fill it in, then turn off `weaviate_database` under **Customizations → Installed → MCP Servers**. The skills and scripts still work through the Weaviate Python client, using the environment variables from step 4. We've asked the Antigravity team to support optional MCP settings.
 
 ## Links
 

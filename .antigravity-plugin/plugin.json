@@ -3,7 +3,7 @@
   "name": "weaviate",
   "displayName": "Weaviate",
   "version": "0.1.0",
-  "description": "Search and manage Weaviate collections, ask the Query Agent, and build RAG and agent apps with Weaviate best practices, cookbooks and docs MCP.",
+  "description": "Search and manage Weaviate collections over MCP, ask the Query Agent, and build RAG and agent apps with Weaviate best practices and cookbooks.",
   "logo": "assets/logo-square.svg",
   "suggestedPrompts": [
     "List my Weaviate collections and run a hybrid search on the most relevant one",
